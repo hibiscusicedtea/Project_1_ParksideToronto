@@ -10,35 +10,35 @@ const NEARBY_CATEGORIES = [
   {
     id: 'playground',
     label: 'Playgrounds',
-    color: '#14532d',
+    color: '#087f75',
     icon: 'smile',
     matches: (park, tags) => tags.includes('Playground')
   },
   {
     id: 'open-space',
     label: 'Open green space',
-    color: '#176b3a',
+    color: '#168f86',
     icon: 'map',
     matches: (park, tags) => prop(park, 'TYPE') === 'Park' && tags.length === 0
   },
   {
     id: 'picnic',
     label: 'Picnic spots',
-    color: '#365314',
+    color: '#2aa99d',
     icon: 'sun',
     matches: (park, tags) => tags.includes('Picnic Site')
   },
   {
     id: 'sports',
     label: 'Sports',
-    color: '#065f46',
+    color: '#0d7067',
     icon: 'activity',
     matches: (park, tags) => tags.some((tag) => /ball diamond|sports field|court|pitch|track|disc golf|skateboarding|fitness equipment|ping pong|dry pad/i.test(tag))
   },
   {
     id: 'washroom',
     label: 'Washrooms',
-    color: '#166534',
+    color: '#13a89a',
     icon: 'droplet',
     matches: (park, tags) => tags.includes('Washroom')
   }
@@ -83,21 +83,31 @@ const escapeHtml = (value = '') =>
   })[character]);
 
 function coords(park) {
-  const raw = park.geometry?.coordinates;
-  const point = Array.isArray(raw?.[0]) ? raw[0] : raw;
+  const points = [];
 
-  if (
-    !Array.isArray(point) ||
-    point.length < 2 ||
-    !Number.isFinite(Number(point[0])) ||
-    !Number.isFinite(Number(point[1]))
-  ) {
-    return null;
+  function collect(value) {
+    if (!Array.isArray(value)) return;
+
+    if (
+      value.length >= 2 &&
+      Number.isFinite(Number(value[0])) &&
+      Number.isFinite(Number(value[1]))
+    ) {
+      points.push({ lon: Number(value[0]), lat: Number(value[1]) });
+      return;
+    }
+
+    value.forEach(collect);
   }
 
+  collect(park.geometry?.coordinates);
+  if (!points.length) return null;
+
+  const first = points[0];
+  const last = points[points.length - 1];
   return {
-    lon: Number(point[0]),
-    lat: Number(point[1])
+    lon: (first.lon + last.lon) / 2,
+    lat: (first.lat + last.lat) / 2
   };
 }
 
@@ -426,6 +436,26 @@ function closeParkDetails() {
     nearbyMarkers = [];
   }
 
+  state.selectedId = null;
+  $('#detail-content').innerHTML = `
+    <div class="detail-illustration">
+      <img
+        class="detail-photo"
+        src="https://upload.wikimedia.org/wikipedia/commons/4/41/Toronto-_High_Park_Grenadier_Pond_%2817083492547%29.jpg"
+        alt="Grenadier Pond in High Park, Toronto"
+      />
+      <div class="photo-caption">
+        <span>HIGH PARK, TORONTO</span>
+        <a href="https://commons.wikimedia.org/wiki/File:Toronto-_High_Park_Grenadier_Pond_(17083492547).jpg" target="_blank" rel="noreferrer">Photo: City of Toronto</a>
+      </div>
+    </div>
+    <div class="detail-placeholder">
+      <span class="mini-spark" data-feather="map-pin" aria-hidden="true"></span>
+      <h3>Your next favourite<br />place is out there.</h3>
+      <p>Choose a park to see its amenities, local weather, and map location.</p>
+    </div>
+  `;
+  window.feather?.replace();
   render();
 
   if (restoreFocus && selectedId) {
@@ -661,6 +691,9 @@ async function loadParkWeather(location) {
 
   if (!status || !container) return;
 
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 9000);
+
   try {
     const params = new URLSearchParams({
       latitude: location.lat,
@@ -677,7 +710,7 @@ async function loadParkWeather(location) {
       `https://api.open-meteo.com/v1/forecast?${params}`,
       {
         headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(9000)
+        signal: controller.signal
       }
     );
 
@@ -689,7 +722,13 @@ async function loadParkWeather(location) {
     const current = data.current;
     const daily = data.daily;
 
-    if (!current || !daily) {
+    if (
+      !current ||
+      !daily ||
+      !Array.isArray(daily.temperature_2m_min) ||
+      !Array.isArray(daily.temperature_2m_max) ||
+      !Array.isArray(daily.precipitation_probability_max)
+    ) {
       throw new Error('Forecast data was incomplete');
     }
 
@@ -735,6 +774,8 @@ async function loadParkWeather(location) {
     status.innerHTML = `${featherIcon('cloud-off', 'weather-error-icon')} Weather is temporarily unavailable. Try again later.`;
     container.hidden = true;
     container.innerHTML = '';
+  } finally {
+    window.clearTimeout(timeoutId);
   }
 }
 
