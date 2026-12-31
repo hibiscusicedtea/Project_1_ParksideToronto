@@ -2882,3 +2882,120 @@ em {
     transition: none
   }
 }
+
+.how-section {
+  align-items: center;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr)
+}
+
+.how-section > h2 {
+  max-width: 430px;
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(32px, 3.8vw, 46px);
+  line-height: 1.12;
+  letter-spacing: -1.5px
+}
+
+.how-cards article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start
+}
+
+.how-cards .how-icon {
+  display: block;
+  width: 25px;
+  height: 25px;
+  margin-bottom: 12px;
+  color: var(--turquoise-dark);
+  stroke-width: 1.8
+}
+
+.how-cards h3 {
+  margin-top: 0
+}
+
+.detail-scroll-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 15px;
+  padding: 10px 12px;
+  border: 1px solid #b8dcd7;
+  border-radius: 6px;
+  background: #e7f6f3;
+  color: #0b5d56;
+  font-size: 12px;
+  font-weight: 600
+}
+
+.detail-scroll-hint .feather {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto
+}
+
+.detail-panel {
+  scrollbar-color: #168f86 #e8f3f1;
+  scrollbar-width: thin
+}
+
+.detail-panel::-webkit-scrollbar {
+  width: 10px
+}
+
+.detail-panel::-webkit-scrollbar-track {
+  border-radius: 99px;
+  background: #e8f3f1
+}
+
+.detail-panel::-webkit-scrollbar-thumb {
+  border: 2px solid #e8f3f1;
+  border-radius: 99px;
+  background: #168f86
+}
+
+@media (min-width: 651px) {
+  .detail-panel {
+    max-height: calc(100vh - 116px);
+    max-height: calc(100dvh - 116px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain
+  }
+
+  .detail-panel .detail-top {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #ffffff
+  }
+}
+
+@media (max-width: 800px) {
+  .how-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px
+  }
+}
+
+@media (max-width: 650px) {
+  .how-section {
+    display: grid;
+    gap: 22px
+  }
+
+  .how-section > h2 {
+    font-size: 34px
+  }
+
+  .how-cards {
+    grid-template-columns: minmax(0, 1fr)
+  }
+
+  .how-cards article {
+    display: flex;
+    grid-template-columns: none
+  }
+}

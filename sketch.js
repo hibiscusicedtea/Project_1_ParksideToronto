@@ -673,6 +673,11 @@ function selectPark(id) {
       </div>
     </div>
 
+    <div class="detail-scroll-hint">
+      ${featherIcon('arrow-down')}
+      <span>Scroll down for local weather</span>
+    </div>
+
     <div class="detail-selected">
       <div class="detail-type">${escapeHtml(prop(park, 'TYPE', 'Park'))}</div>
       <h3 class="detail-title">${escapeHtml(prop(park, 'ASSET_NAME', 'Toronto park'))}</h3>
@@ -749,6 +754,7 @@ function selectPark(id) {
 
   const detailPanel = $('#detail-panel');
   const isPhone = matchMedia('(max-width: 650px)').matches;
+  detailPanel.scrollTop = 0;
   detailPanel.classList.add('is-open');
 
   if (isPhone) {
