@@ -64,15 +64,30 @@
         </div>
       </div>
 
-      <div class="hero-art">
+      <div class="hero-art" role="region" aria-label="Rotating photos of Toronto parks">
         <img
-          class="hero-photo"
-          src="https://upload.wikimedia.org/wikipedia/commons/4/41/Toronto-_High_Park_Grenadier_Pond_%2817083492547%29.jpg"
+          class="hero-photo is-visible"
+          src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Toronto-_High_Park_Grenadier_Pond_%2817083492547%29.jpg/1920px-Toronto-_High_Park_Grenadier_Pond_%2817083492547%29.jpg"
           alt="Grenadier Pond in High Park, Toronto"
         />
+        <img class="hero-photo hero-photo-secondary" alt="" aria-hidden="true" />
         <div class="art-label">
-          <span>HIGH PARK, TORONTO</span>
-          <a href="https://commons.wikimedia.org/wiki/File:Toronto-_High_Park_Grenadier_Pond_(17083492547).jpg" target="_blank" rel="noreferrer">Photo: City of Toronto</a>
+          <div class="hero-photo-caption">
+            <span id="hero-park-name">HIGH PARK, TORONTO</span>
+            <a id="hero-photo-credit" href="https://commons.wikimedia.org/wiki/File:Toronto-_High_Park_Grenadier_Pond_(17083492547).jpg" target="_blank" rel="noreferrer">Photo: City of Toronto</a>
+          </div>
+          <div class="hero-photo-controls" role="group" aria-label="Photo controls">
+            <button id="hero-photo-previous" type="button" aria-label="Previous park photo">
+              <span data-feather="chevron-left" aria-hidden="true"></span>
+            </button>
+            <span id="hero-photo-count">1 / 7</span>
+            <button id="hero-photo-rotation" type="button" aria-label="Pause photo rotation">
+              <span data-feather="pause" aria-hidden="true"></span>
+            </button>
+            <button id="hero-photo-next" type="button" aria-label="Next park photo">
+              <span data-feather="chevron-right" aria-hidden="true"></span>
+            </button>
+          </div>
         </div>
       </div>
     </section>

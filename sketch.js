@@ -4,6 +4,58 @@ const DATA_URLS = [
   './parks.geojson'
 ];
 
+const HERO_PHOTOS = [
+  {
+    name: 'HIGH PARK, TORONTO',
+    alt: 'Grenadier Pond in High Park, Toronto',
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Toronto-_High_Park_Grenadier_Pond_%2817083492547%29.jpg/1920px-Toronto-_High_Park_Grenadier_Pond_%2817083492547%29.jpg',
+    credit: 'The City of Toronto',
+    source: 'https://commons.wikimedia.org/wiki/File:Toronto-_High_Park_Grenadier_Pond_(17083492547).jpg'
+  },
+  {
+    name: 'TORONTO ISLANDS',
+    alt: 'View of the Toronto Islands from the CN Tower',
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Views_from_the_CN_Tower_Laslovarga_%2821%29.JPG/1920px-Views_from_the_CN_Tower_Laslovarga_%2821%29.JPG',
+    credit: 'Laslovarga',
+    source: 'https://commons.wikimedia.org/wiki/File:Views_from_the_CN_Tower_Laslovarga_(21).JPG'
+  },
+  {
+    name: 'TRINITY BELLWOODS PARK',
+    alt: 'Entrance gates to Trinity Bellwoods Park on Queen Street West',
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Trinity_Bellwoods_Gates_on_Queen_Street%2C_July_7_2025.jpg/1920px-Trinity_Bellwoods_Gates_on_Queen_Street%2C_July_7_2025.jpg',
+    credit: 'Dillan Payne',
+    source: 'https://commons.wikimedia.org/wiki/File:Trinity_Bellwoods_Gates_on_Queen_Street,_July_7_2025.jpg'
+  },
+  {
+    name: 'RIVERDALE PARK',
+    alt: 'Toronto skyline viewed from Riverdale Park East',
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Riverdale_Park_East%2C_April_3_2026.jpg/1920px-Riverdale_Park_East%2C_April_3_2026.jpg',
+    credit: 'Dillan Payne',
+    source: 'https://commons.wikimedia.org/wiki/File:Riverdale_Park_East,_April_3_2026.jpg'
+  },
+  {
+    name: 'HUMBER BAY PARK',
+    alt: 'View across Humber Bay Park East in Toronto',
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Humber_Bay_Park_East%2C_July_2_2025_%2802%29.jpg/1920px-Humber_Bay_Park_East%2C_July_2_2025_%2802%29.jpg',
+    credit: 'Dillan Payne',
+    source: 'https://commons.wikimedia.org/wiki/File:Humber_Bay_Park_East,_July_2_2025_(02).jpg'
+  },
+  {
+    name: "BLUFFER'S PARK",
+    alt: "Beach and shoreline at Bluffer's Park",
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Bluffer%27s_Park_Beach_%2838456973242%29.jpg/1920px-Bluffer%27s_Park_Beach_%2838456973242%29.jpg',
+    credit: 'Jeff Hitchcock',
+    source: 'https://commons.wikimedia.org/wiki/File:Bluffer%27s_Park_Beach_(38456973242).jpg'
+  },
+  {
+    name: 'ROUGE NATIONAL URBAN PARK',
+    alt: 'Little Rouge Creek in Rouge Park, Toronto',
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Little_Rouge_Creek.JPG/1920px-Little_Rouge_Creek.JPG',
+    credit: 'Paul Gierszewski',
+    source: 'https://commons.wikimedia.org/wiki/File:Little_Rouge_Creek.JPG'
+  }
+];
+
 const PAGE_SIZE = 12;
 const NEARBY_RADIUS_KM = 2;
 const NEARBY_CATEGORIES = [
@@ -71,6 +123,104 @@ function featherIcon(name, className = '') {
     'aria-hidden': 'true',
     focusable: 'false'
   });
+}
+
+function setupHeroCarousel() {
+  const hero = $('.hero-art');
+  const images = hero?.querySelectorAll('.hero-photo');
+  const name = $('#hero-park-name');
+  const credit = $('#hero-photo-credit');
+  const count = $('#hero-photo-count');
+  const previous = $('#hero-photo-previous');
+  const next = $('#hero-photo-next');
+  const rotation = $('#hero-photo-rotation');
+
+  if (!hero || !images || images.length < 2 || !name || !credit || !count || !previous || !next || !rotation) {
+    return;
+  }
+
+  const [firstImage, secondImage] = images;
+  let activeImage = firstImage;
+  let currentIndex = 0;
+  let requestId = 0;
+  let rotationTimer;
+  let rotationPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function updateRotationControl() {
+    rotation.setAttribute('aria-label', rotationPaused ? 'Start photo rotation' : 'Pause photo rotation');
+    rotation.innerHTML = featherIcon(rotationPaused ? 'play' : 'pause');
+  }
+
+  function scheduleRotation() {
+    window.clearTimeout(rotationTimer);
+    if (rotationPaused || document.hidden) return;
+
+    rotationTimer = window.setTimeout(() => {
+      showPhoto((currentIndex + 1) % HERO_PHOTOS.length);
+      scheduleRotation();
+    }, 6500);
+  }
+
+  function showPhoto(index) {
+    const photo = HERO_PHOTOS[index];
+    const outgoingImage = activeImage;
+    const incomingImage = outgoingImage === firstImage ? secondImage : firstImage;
+    const thisRequest = ++requestId;
+
+    incomingImage.classList.remove('is-visible');
+    incomingImage.alt = photo.alt;
+    incomingImage.setAttribute('aria-hidden', 'true');
+    incomingImage.src = photo.src;
+
+    const activateImage = () => {
+      if (thisRequest !== requestId) return;
+
+      outgoingImage.alt = '';
+      outgoingImage.setAttribute('aria-hidden', 'true');
+      incomingImage.removeAttribute('aria-hidden');
+      requestAnimationFrame(() => {
+        if (thisRequest !== requestId) return;
+
+        incomingImage.classList.add('is-visible');
+        outgoingImage.classList.remove('is-visible');
+      });
+
+      activeImage = incomingImage;
+      currentIndex = index;
+      name.textContent = photo.name;
+      credit.textContent = `Photo: ${photo.credit}`;
+      credit.href = photo.source;
+      count.textContent = `${index + 1} / ${HERO_PHOTOS.length}`;
+    };
+
+    if (incomingImage.complete && incomingImage.naturalWidth > 0) {
+      activateImage();
+    } else {
+      incomingImage.addEventListener('load', activateImage, { once: true });
+      incomingImage.addEventListener('error', () => {
+        if (thisRequest === requestId) {
+          console.error(`Unable to load park photo: ${photo.source}`);
+        }
+      }, { once: true });
+    }
+  }
+
+  previous.addEventListener('click', () => {
+    showPhoto((currentIndex - 1 + HERO_PHOTOS.length) % HERO_PHOTOS.length);
+    scheduleRotation();
+  });
+  next.addEventListener('click', () => {
+    showPhoto((currentIndex + 1) % HERO_PHOTOS.length);
+    scheduleRotation();
+  });
+  rotation.addEventListener('click', () => {
+    rotationPaused = !rotationPaused;
+    updateRotationControl();
+    scheduleRotation();
+  });
+  document.addEventListener('visibilitychange', scheduleRotation);
+  updateRotationControl();
+  scheduleRotation();
 }
 
 const escapeHtml = (value = '') =>
@@ -498,9 +648,10 @@ function selectPark(id) {
 
   state.selectedId = String(id);
 
-  const mapUrl = location
-    ? `https://www.openstreetmap.org/?mlat=${location.lat}&mlon=${location.lon}#map=16/${location.lat}/${location.lon}`
-    : '#';
+  const mapQuery = location
+    ? `${location.lat},${location.lon}`
+    : `${parkName}, Toronto`;
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
 
   $('#detail-content').innerHTML = `
     <div class="detail-illustration">
@@ -591,7 +742,7 @@ function selectPark(id) {
       <div class="detail-divider"></div>
 
       <a class="map-link" href="${mapUrl}" target="_blank" rel="noreferrer">
-        Open park in map ${featherIcon('external-link')}
+        See in Google Maps ${featherIcon('external-link')}
       </a>
     </div>
   `;
@@ -967,6 +1118,7 @@ $('#location-button').addEventListener('click', async () => {
 });
 
 window.feather?.replace();
+setupHeroCarousel();
 
 async function loadParkData() {
   let lastError;

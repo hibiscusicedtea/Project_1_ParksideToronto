@@ -2775,3 +2775,110 @@ em {
 .location-button .location-label {
   color: inherit
 }
+
+.hero-photo {
+  z-index: 0;
+  opacity: 0;
+  transition: opacity .8s ease
+}
+
+.hero-photo.is-visible {
+  opacity: 1
+}
+
+.hero-art::after {
+  z-index: 1
+}
+
+.art-label {
+  z-index: 2;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px
+}
+
+.hero-photo-caption {
+  display: grid;
+  gap: 4px;
+  min-width: 0
+}
+
+.hero-photo-caption a {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 10px;
+  opacity: .9
+}
+
+.hero-photo-controls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px
+}
+
+.hero-photo-controls button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .65);
+  border-radius: 50%;
+  background: rgba(10, 35, 33, .28);
+  color: #ffffff;
+  cursor: pointer
+}
+
+.hero-photo-controls button:hover {
+  background: rgba(10, 35, 33, .75)
+}
+
+.hero-photo-controls .feather {
+  width: 15px;
+  height: 15px
+}
+
+.hero-photo-controls > span {
+  min-width: 34px;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0
+}
+
+@media (max-width: 650px) {
+  .art-label {
+    align-items: flex-end;
+    gap: 6px;
+    font-size: 9px
+  }
+
+  .hero-photo-caption a {
+    font-size: 9px
+  }
+
+  .hero-photo-controls {
+    gap: 3px
+  }
+
+  .hero-photo-controls button {
+    width: 26px;
+    height: 26px
+  }
+
+  .hero-photo-controls .feather {
+    width: 13px;
+    height: 13px
+  }
+
+  .hero-photo-controls > span {
+    min-width: 28px;
+    font-size: 9px
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo {
+    transition: none
+  }
+}
